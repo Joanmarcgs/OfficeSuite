@@ -1,0 +1,140 @@
+.home {
+  height: 100%;
+  overflow: auto;
+  background: #f3f3f3;
+  display: flex;
+  justify-content: center;
+}
+
+.home-inner {
+  width: min(640px, 100%);
+  padding: 48px 24px;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #2b579a;
+}
+
+.home h2 {
+  margin: 32px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #444;
+}
+
+.home-sub {
+  margin: 4px 0 24px;
+  color: #666;
+}
+
+.home-actions,
+.home-launch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.home-launch {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #c8d4e8;
+  border-radius: 6px;
+}
+
+.home-launch span {
+  flex: 1;
+}
+
+.home button {
+  font: inherit;
+  padding: 8px 16px;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.home button:hover {
+  background: #f0f4fb;
+}
+
+.home .home-primary {
+  background: #2b579a;
+  border-color: #2b579a;
+  color: #fff;
+}
+
+.home .home-primary:hover {
+  background: #244a82;
+}
+
+.home-message {
+  margin: 12px 0 0;
+  color: #b3261e;
+}
+
+.home-empty {
+  color: #777;
+  margin: 0;
+}
+
+.home-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.home-recent li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+.home-recent li:last-child {
+  border-bottom: 0;
+}
+
+.home .home-recent-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.home-recent-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-recent-when {
+  color: #888;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.home .home-recent-remove {
+  border: 0;
+  background: transparent;
+  color: #888;
+  padding: 8px 12px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.home-version {
+  margin-top: 40px;
+  color: #999;
+  font-size: 12px;
+}

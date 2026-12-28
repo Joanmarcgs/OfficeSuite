@@ -21,6 +21,16 @@ export interface ChangelogEntry {
 // under the current version.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    build: 33,
+    version: '1.10',
+    date: '2026-12-28',
+    changes: [
+      'New start screen: the first window of the app is now a start screen with New document, Open file and a list of recent files. Each document opens in a window of its own.',
+      'Double-clicking a .docx/.pdf while the app is closed opens the start screen first and the file in a second window (some browsers may ask you to click Open on the start screen).',
+      'Every window now keeps its own autosaved draft, so several documents can be open at once without overwriting each other.',
+    ],
+  },
+  {
     build: 32,
     version: null,
     date: '2026-12-28',

@@ -56,6 +56,25 @@ export async function openDocxOrPdfFile(): Promise<OpenedFile | null> {
   })
 }
 
+/** Just the file picker — returns the handle without reading the file. */
+export async function pickDocxOrPdfHandle(): Promise<FileSystemFileHandle | null> {
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: [
+        {
+          description: 'Word or PDF document',
+          accept: { [DOCX_MIME]: ['.docx'], [PDF_MIME]: ['.pdf'] },
+        },
+      ],
+      multiple: false,
+    })
+    return handle ?? null
+  } catch (err) {
+    if ((err as DOMException).name === 'AbortError') return null
+    throw err
+  }
+}
+
 export async function saveDocxToHandle(
   handle: FileSystemFileHandle,
   blob: Blob,

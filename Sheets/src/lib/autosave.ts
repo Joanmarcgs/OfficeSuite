@@ -38,12 +38,36 @@ async function run<R>(dbName: string, mode: IDBTransactionMode, fn: (s: IDBObjec
   }
 }
 
+// Drafts are keyed so several windows of the same app (each editing its own
+// document) don't overwrite one another; the key defaults to a single shared
+// slot for apps that only ever have one window's worth of state.
 export function createDraftStore<T>(appName: string) {
   const dbName = `officesuite-${appName}-drafts`
   return {
-    save: (draft: Draft<T>) => run(dbName, 'readwrite', (s) => s.put(draft, KEY)).then(() => undefined),
-    load: () => run<Draft<T> | undefined>(dbName, 'readonly', (s) => s.get(KEY)),
-    clear: () => run(dbName, 'readwrite', (s) => s.delete(KEY)).then(() => undefined),
+    save: (draft: Draft<T>, key = KEY) => run(dbName, 'readwrite', (s) => s.put(draft, key)).then(() => undefined),
+    load: (key = KEY) => run<Draft<T> | undefined>(dbName, 'readonly', (s) => s.get(key)),
+    clear: (key = KEY) => run(dbName, 'readwrite', (s) => s.delete(key)).then(() => undefined),
+    /** Drop drafts untouched for `maxAgeMs` (windows that were closed for good). */
+    async purgeOlderThan(maxAgeMs: number) {
+      const db = await openDb(dbName)
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readwrite')
+          const req = tx.objectStore(STORE).openCursor()
+          req.onsuccess = () => {
+            const cursor = req.result
+            if (!cursor) return
+            if (Date.now() - ((cursor.value as Draft<T>).savedAt ?? 0) > maxAgeMs) cursor.delete()
+            cursor.continue()
+          }
+          tx.oncomplete = () => resolve()
+          tx.onerror = () => reject(tx.error)
+          tx.onabort = () => reject(tx.error)
+        })
+      } finally {
+        db.close()
+      }
+    },
   }
 }
 
