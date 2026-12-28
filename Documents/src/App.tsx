@@ -19,6 +19,7 @@ import {
   type OpenedFile,
 } from './lib/fileAccess'
 import { addRecent, getRecent, type RecentFile } from './lib/recentFiles'
+import { getTemplate } from './lib/templates'
 import { documentWindowUrl, registerWindow } from './lib/windowRole'
 import { DEFAULT_PAGE_SETTINGS, type PageSettings } from './lib/pageSettings'
 import { createDraftStore, useAutosaveTask, useRequestWritePermission } from './lib/autosave'
@@ -42,6 +43,7 @@ const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 // its id as the key of its draft, so windows don't overwrite one another's.
 const START_PARAMS = new URLSearchParams(location.search)
 const START_RECENT = START_PARAMS.get('recent')
+const START_TEMPLATE = getTemplate(START_PARAMS.get('template'))
 const OPENS_DOCUMENT = START_PARAMS.has('w') || START_PARAMS.has('recent') || START_PARAMS.has('new')
 const WINDOW_ID = START_PARAMS.get('w') ?? crypto.randomUUID()
 
@@ -259,6 +261,10 @@ function App() {
         pendingOpenRef.current = null
         if (pending) await openOpenedRef.current(pending)
         else if (START_RECENT) await openRecentRef.current(START_RECENT)
+        else if (START_TEMPLATE) {
+          replaceContent(START_TEMPLATE.content)
+          setStatus('New document')
+        }
         return
       }
       replaceContent(draft.payload.doc)
@@ -327,9 +333,20 @@ function App() {
   useEffect(() => {
     const appName = 'Docs'
     const inAppWindow = !window.matchMedia('(display-mode: browser)').matches
-    const title = !hasFile ? appName : inAppWindow ? `${fileName}.${fileExt}` : `${fileName}.${fileExt} - ${appName}`
+    // The start screen is titled "Docs - OfficeSuite" (Edge supplies the
+    // "Docs - " part in an installed window, hence just "OfficeSuite" there).
+    const title =
+      view === 'home'
+        ? inAppWindow
+          ? 'OfficeSuite'
+          : `${appName} - OfficeSuite`
+        : !hasFile
+          ? appName
+          : inAppWindow
+            ? `${fileName}.${fileExt}`
+            : `${fileName}.${fileExt} - ${appName}`
     document.title = title
-  }, [fileName, fileExt, hasFile])
+  }, [fileName, fileExt, hasFile, view])
 
   const openOpened = useCallback(
     async (opened: OpenedFile) => {

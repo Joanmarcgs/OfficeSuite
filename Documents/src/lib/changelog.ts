@@ -21,6 +21,14 @@ export interface ChangelogEntry {
 // under the current version.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    build: 34,
+    version: null,
+    date: '2026-12-28',
+    changes: [
+      'Start screen: templates (letter, résumé, report, meeting notes), search and pinning in the recent files, drop a file on it to open it, and a link to Sheets. The start screen is titled "Docs - OfficeSuite".',
+    ],
+  },
+  {
     build: 33,
     version: '1.10',
     date: '2026-12-28',

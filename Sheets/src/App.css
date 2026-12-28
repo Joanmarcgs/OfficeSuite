@@ -25,3 +25,18 @@ body {
   flex: 1;
   min-height: 0;
 }
+
+.access-banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #fff8e1;
+  border-bottom: 1px solid #e6d79c;
+}
+
+.access-banner button {
+  font: inherit;
+  padding: 4px 12px;
+  cursor: pointer;
+}

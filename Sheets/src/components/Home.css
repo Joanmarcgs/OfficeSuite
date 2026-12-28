@@ -1,0 +1,253 @@
+.home {
+  --home-bg: #f3f3f3;
+  --home-card: #fff;
+  --home-border: #ddd;
+  --home-text: #1a1a1a;
+  --home-muted: #777;
+  --home-accent: #217346;
+  --home-hover: #eef6f1;
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  background: var(--home-bg);
+  color: var(--home-text);
+  display: flex;
+  justify-content: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .home {
+    --home-bg: #1f1f1f;
+    --home-card: #2b2b2b;
+    --home-border: #444;
+    --home-text: #e8e8e8;
+    --home-muted: #9a9a9a;
+    --home-accent: #5fb585;
+    --home-hover: #34393f;
+  }
+}
+
+.home-inner {
+  width: min(720px, 100%);
+  padding: 48px 24px;
+}
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: 32px;
+  color: var(--home-accent);
+}
+
+.home h2 {
+  margin: 32px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.home-sub {
+  margin: 4px 0 24px;
+  color: var(--home-muted);
+}
+
+.home-other-app {
+  color: var(--home-accent);
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 1px solid var(--home-border);
+  border-radius: 4px;
+  background: var(--home-card);
+  white-space: nowrap;
+}
+
+.home-other-app:hover {
+  background: var(--home-hover);
+}
+
+.home-actions,
+.home-launch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.home-drop-hint {
+  color: var(--home-muted);
+  margin-left: 4px;
+}
+
+.home-launch {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--home-card);
+  border: 1px solid var(--home-border);
+  border-radius: 6px;
+}
+
+.home-launch span {
+  flex: 1;
+}
+
+.home button {
+  font: inherit;
+  color: inherit;
+  padding: 8px 16px;
+  border: 1px solid var(--home-border);
+  border-radius: 4px;
+  background: var(--home-card);
+  cursor: pointer;
+}
+
+.home button:hover {
+  background: var(--home-hover);
+}
+
+.home .home-primary {
+  background: var(--home-accent);
+  border-color: var(--home-accent);
+  color: #fff;
+}
+
+.home .home-primary:hover {
+  filter: brightness(0.92);
+}
+
+.home-message {
+  margin: 12px 0 0;
+  color: #d9453b;
+}
+
+.home-empty {
+  color: var(--home-muted);
+  margin: 0;
+}
+
+.home-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.home .home-template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 14px;
+  text-align: left;
+  min-height: 88px;
+}
+
+.home-template-name {
+  font-weight: 600;
+}
+
+.home-template-desc {
+  color: var(--home-muted);
+  font-size: 13px;
+}
+
+.home-recent-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-search {
+  font: inherit;
+  padding: 6px 10px;
+  width: 220px;
+  margin-bottom: 8px;
+  color: inherit;
+  background: var(--home-card);
+  border: 1px solid var(--home-border);
+  border-radius: 4px;
+}
+
+.home-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--home-card);
+  border: 1px solid var(--home-border);
+  border-radius: 6px;
+}
+
+.home-recent li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--home-border);
+}
+
+.home-recent li:last-child {
+  border-bottom: 0;
+}
+
+.home .home-recent-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.home-recent-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-recent-when {
+  color: var(--home-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.home .home-recent-remove,
+.home .home-recent-pin {
+  border: 0;
+  background: transparent;
+  color: var(--home-muted);
+  padding: 8px 12px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.home .home-recent-pin.is-pinned {
+  color: #e0a500;
+}
+
+.home-version {
+  margin-top: 40px;
+  color: var(--home-muted);
+  font-size: 12px;
+}
+
+.home-dragging {
+  outline: 3px dashed var(--home-accent);
+  outline-offset: -12px;
+}
+
+.home-drop-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--home-accent);
+  background: color-mix(in srgb, var(--home-bg) 80%, transparent);
+  pointer-events: none;
+}

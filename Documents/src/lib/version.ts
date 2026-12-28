@@ -7,4 +7,4 @@
 // See changelog.ts: every entry there carries a build number, and only the
 // entry that introduces a new Version sets its `version` field.
 export const APP_VERSION = '1.10'
-export const APP_BUILD = 33
+export const APP_BUILD = 34

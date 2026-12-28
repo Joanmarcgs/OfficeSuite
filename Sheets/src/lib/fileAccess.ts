@@ -51,6 +51,25 @@ export async function openWorkbookFile(): Promise<OpenedFile | null> {
   })
 }
 
+/** Just the file picker — returns the handle without reading the file. */
+export async function pickWorkbookHandle(): Promise<FileSystemFileHandle | null> {
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: [
+        {
+          description: 'Spreadsheet',
+          accept: { [XLSX_MIME]: ['.xlsx'], [CSV_MIME]: ['.csv'], [TSV_MIME]: ['.tsv'] },
+        },
+      ],
+      multiple: false,
+    })
+    return handle ?? null
+  } catch (err) {
+    if ((err as DOMException).name === 'AbortError') return null
+    throw err
+  }
+}
+
 async function saveBlobToHandle(handle: FileSystemFileHandle, blob: Blob): Promise<void> {
   const writable = await handle.createWritable()
   await writable.write(blob)

@@ -6,5 +6,5 @@
 // service worker can silently keep serving a stale bundle otherwise.
 // See changelog.ts: every entry there carries a build number, and only the
 // entry that introduces a new Version sets its `version` field.
-export const APP_VERSION = '0.8'
-export const APP_BUILD = 12
+export const APP_VERSION = '0.9'
+export const APP_BUILD = 13

@@ -16,6 +16,16 @@ export interface ChangelogEntry {
 // number under the current version.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    build: 13,
+    version: '0.9',
+    date: '2026-12-28',
+    changes: [
+      'New start screen: the first window of the app is now a start screen with New workbook, Open file, search/pin on the recent files, drag-and-drop and a link to Docs. Each workbook opens in a window of its own, titled "Sheets - OfficeSuite" on the start screen.',
+      'Double-clicking a .xlsx/.csv/.tsv while the app is closed opens the start screen first and the file in a second window (some browsers may ask you to click Open on the start screen).',
+      'Every window now keeps its own autosaved draft, so several workbooks can be open at once without overwriting each other.',
+    ],
+  },
+  {
     build: 12,
     version: null,
     date: '2026-12-28',

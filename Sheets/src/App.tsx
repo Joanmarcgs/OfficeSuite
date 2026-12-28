@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Ribbon, { type RibbonTabId } from './components/Ribbon'
 import Grid from './components/Grid'
 import UpdatePrompt from './components/UpdatePrompt'
+import Home from './components/Home'
 import { xlsxToWorkbook } from './lib/xlsxImport'
 import { workbookToXlsxBlob } from './lib/xlsxExport'
 import {
@@ -16,8 +17,11 @@ import {
   openWorkbookFile,
   saveWorkbookAs,
   saveWorkbookToHandle,
+  supportsFileSystemAccess,
   type OpenedFile,
 } from './lib/fileAccess'
+import { addRecent, getRecent, type RecentFile } from './lib/recentFiles'
+import { documentWindowUrl, registerWindow } from './lib/windowRole'
 import { makeBlankWorkbook, type WorkbookData } from './lib/workbook'
 import { createDraftStore, useAutosaveTask, useRequestWritePermission } from './lib/autosave'
 import './App.css'
@@ -46,6 +50,22 @@ interface SheetDraft {
 }
 
 const draftStore = createDraftStore<SheetDraft>('sheets')
+const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+
+// How this window was opened. The first window of the app is the start screen
+// (Home); workbooks open in windows of their own, created with ?w=<id> (and
+// ?recent=<id> / ?new=1 saying what to put in them). Each workbook window uses
+// its id as the key of its draft, so windows don't overwrite one another's.
+const START_PARAMS = new URLSearchParams(location.search)
+const START_RECENT = START_PARAMS.get('recent')
+const OPENS_DOCUMENT = START_PARAMS.has('w') || START_PARAMS.has('recent') || START_PARAMS.has('new')
+const WINDOW_ID = START_PARAMS.get('w') ?? crypto.randomUUID()
+
+function updateUrl(change: (params: URLSearchParams) => void) {
+  const url = new URL(location.href)
+  change(url.searchParams)
+  history.replaceState(null, '', url)
+}
 const DRAFT_DELAY_MS = 300
 const FILE_DELAY_MS = 1000
 const FILE_MAX_WAIT_MS = 5000
@@ -63,6 +83,18 @@ function App() {
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [activeTab, setActiveTab] = useState<RibbonTabId>('home')
+  // 'home' = start screen, 'doc' = a workbook window. Without the File System
+  // Access API there are no persistent file handles (so no recent files, and no
+  // way to hand a file to another window): the app then stays a single editor.
+  const [view, setView] = useState<'home' | 'doc'>(OPENS_DOCUMENT || !supportsFileSystemAccess() ? 'doc' : 'home')
+  const [blockedLaunch, setBlockedLaunch] = useState<{ name: string; handle: FileSystemFileHandle } | null>(null)
+  const [accessNeeded, setAccessNeeded] = useState<RecentFile | null>(null)
+  const viewRef = useRef(view)
+  const pendingOpenRef = useRef<OpenedFile | null>(null)
+  // Filled in further down (they need loadOpenedFile); the startup effect
+  // reaches them through these refs.
+  const openOpenedRef = useRef<(opened: OpenedFile) => Promise<void>>(async () => undefined)
+  const openRecentRef = useRef<(id: string) => Promise<void>>(async () => undefined)
 
   const workbookRef = useRef(workbook)
   const csvSourceRef = useRef(csvSource)
@@ -77,6 +109,7 @@ function App() {
     csvSourceRef.current = csvSource
     fileNameRef.current = fileName
     hasFileRef.current = hasFile
+    viewRef.current = view
     fileExtRef.current = fileExt
   })
 
@@ -94,7 +127,7 @@ function App() {
       savedAt: Date.now(),
       fileModified: fileModifiedRef.current,
       payload: { workbook: workbookRef.current, csvSource: csvSourceRef.current },
-    })
+    }, WINDOW_ID)
     if (!fileHandleRef.current) setStatus('Autosaved in this browser')
   }, DRAFT_DELAY_MS)
 
@@ -183,9 +216,19 @@ function App() {
   useEffect(() => {
     const appName = 'Sheets'
     const inAppWindow = !window.matchMedia('(display-mode: browser)').matches
-    if (!hasFile) document.title = appName
-    else document.title = inAppWindow ? `${fileName}.${fileExt}` : `${fileName}.${fileExt} - ${appName}`
-  }, [fileName, fileExt, hasFile])
+    // The start screen is titled "Sheets - OfficeSuite" (Edge supplies the
+    // "Sheets - " part in an installed window, hence just "OfficeSuite" there).
+    document.title =
+      view === 'home'
+        ? inAppWindow
+          ? 'OfficeSuite'
+          : `${appName} - OfficeSuite`
+        : !hasFile
+          ? appName
+          : inAppWindow
+            ? `${fileName}.${fileExt}`
+            : `${fileName}.${fileExt} - ${appName}`
+  }, [fileName, fileExt, hasFile, view])
 
   // The grid has its own custom context menu (Cut/Copy/Paste/Clear/Insert…),
   // wired directly onto grid cells in Grid.tsx, which handles and
@@ -229,6 +272,11 @@ function App() {
       setHasFile(true)
       setFileExt(extOf(opened.name))
       setStatus('Opened')
+      // From here on a reload restores this window from its draft, not from
+      // the recent-files entry it was opened with.
+      updateUrl((p) => p.delete('recent'))
+      setAccessNeeded(null)
+      if (opened.handle) addRecent(opened.handle).catch(console.error)
       if (fileHandleRef.current) {
         await recordFileState(fileHandleRef.current)
       } else {
@@ -249,10 +297,19 @@ function App() {
   // can read it without prompting), let the user choose which version wins —
   // otherwise the next autosave would silently overwrite the outside change.
   useEffect(() => {
+    if (view !== 'doc') return
     let cancelled = false
     ;(async () => {
-      const draft = await draftStore.load()
-      if (cancelled || !draft || fileOpenedRef.current) return
+      const draft = await draftStore.load(WINDOW_ID)
+      if (cancelled || fileOpenedRef.current) return
+      if (!draft) {
+        // Nothing to restore: open what this window was created for.
+        const pending = pendingOpenRef.current
+        pendingOpenRef.current = null
+        if (pending) await openOpenedRef.current(pending)
+        else if (START_RECENT) await openRecentRef.current(START_RECENT)
+        return
+      }
       setWorkbook(draft.payload.workbook)
       setCsvSource(draft.payload.csvSource)
       fileHandleRef.current = draft.handle
@@ -278,18 +335,80 @@ function App() {
     return () => {
       cancelled = true
     }
-  }, [loadOpenedFile, recordFileState])
+  }, [view, loadOpenedFile, recordFileState])
+
+  // Open a file from the recent list (this window was created for it).
+  const openRecent = useCallback(
+    async (id: string) => {
+      const entry = await getRecent(id)
+      if (!entry) {
+        setStatus('That file is no longer in the recent list')
+        return
+      }
+      const { handle } = entry
+      try {
+        let permission = await handle.queryPermission({ mode: 'read' })
+        // Asking needs a user gesture; the start screen's click normally
+        // already granted it for the whole app, so this is the fallback.
+        if (permission !== 'granted') permission = await handle.requestPermission({ mode: 'read' }).catch(() => 'prompt' as const)
+        if (permission !== 'granted') {
+          setAccessNeeded(entry)
+          setStatus(`Allow access to ${entry.name}`)
+          return
+        }
+        const file = await handle.getFile()
+        await loadOpenedFile({ name: file.name, data: await file.arrayBuffer(), handle })
+      } catch (err) {
+        console.error(err)
+        setStatus(`Could not open ${entry.name} — it may have been moved or deleted`)
+      }
+    },
+    [loadOpenedFile],
+  )
 
   useEffect(() => {
-    consumeFileHandlerLaunch((opened) => {
-      loadOpenedFile(opened)
+    openOpenedRef.current = loadOpenedFile
+    openRecentRef.current = openRecent
+  }, [loadOpenedFile, openRecent])
+
+  // A file handed to us by the OS (double click on a .xlsx/.csv/.tsv). If no
+  // other window is open, this window becomes the start screen and the file
+  // gets a window of its own; otherwise this window simply becomes that file's.
+  useEffect(() => {
+    consumeFileHandlerLaunch(async (opened) => {
+      const first = await registerWindow()
+      if (first && viewRef.current === 'home' && opened.handle) {
+        const id = await addRecent(opened.handle)
+        // Browsers may refuse a window opened without a click; the start
+        // screen then offers the file as a button instead.
+        if (!window.open(documentWindowUrl({ recent: id }), '_blank')) {
+          setBlockedLaunch({ name: opened.name, handle: opened.handle })
+        }
+        return
+      }
+      if (viewRef.current === 'doc') {
+        await openOpenedRef.current(opened)
+      } else {
+        pendingOpenRef.current = opened
+        setView('doc')
+      }
     })
-  }, [loadOpenedFile])
+  }, [])
+
+  // Every window counts as open for the "am I the first?" check, and a
+  // workbook window always carries its id in the URL (a reload keys on it).
+  useEffect(() => {
+    void registerWindow()
+    draftStore.purgeOlderThan(DRAFT_MAX_AGE_MS).catch(console.error)
+  }, [])
+  useEffect(() => {
+    if (view === 'doc') updateUrl((p) => p.set('w', WINDOW_ID))
+  }, [view])
 
   const handleNew = useCallback(() => {
     fileModifiedRef.current = null
     resetAutosave()
-    draftStore.clear().catch(console.error)
+    draftStore.clear(WINDOW_ID).catch(console.error)
     setWorkbook(makeBlankWorkbook())
     setCsvSource(null)
     fileHandleRef.current = null
@@ -347,6 +466,7 @@ function App() {
           setFileName(baseName(handle.name))
           setHasFile(true)
           setFileExt('xlsx')
+          addRecent(handle).catch(console.error)
           await recordFileState(handle)
           setStatus('Saved')
         } else {
@@ -372,6 +492,7 @@ function App() {
         setFileName(baseName(handle.name))
         setHasFile(true)
         setFileExt('xlsx')
+        addRecent(handle).catch(console.error)
         await recordFileState(handle)
         setStatus('Saved')
       } else {
@@ -385,9 +506,39 @@ function App() {
     }
   }, [workbook, fileName, recordFileState])
 
+  if (view === 'home') {
+    return (
+      <div className="app">
+        <UpdatePrompt />
+        <main className="app-main">
+          <Home blockedLaunch={blockedLaunch} onClearBlockedLaunch={() => setBlockedLaunch(null)} />
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app">
       <UpdatePrompt />
+      {accessNeeded && (
+        <div className="access-banner">
+          <span>
+            Sheets needs your permission to open <strong>{accessNeeded.name}</strong>.
+          </span>
+          <button
+            type="button"
+            onClick={async () => {
+              const permission = await accessNeeded.handle.requestPermission({ mode: 'read' }).catch(() => 'denied')
+              if (permission === 'granted') {
+                const file = await accessNeeded.handle.getFile()
+                await loadOpenedFile({ name: file.name, data: await file.arrayBuffer(), handle: accessNeeded.handle })
+              }
+            }}
+          >
+            Allow and open
+          </button>
+        </div>
+      )}
       <Ribbon
         fileName={fileName}
         status={status}

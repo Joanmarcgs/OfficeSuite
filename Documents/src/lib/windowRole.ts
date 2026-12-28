@@ -23,10 +23,11 @@ export function registerWindow(): Promise<boolean> {
 }
 
 /** URL of a new document window of this app. */
-export function documentWindowUrl(params: { recent?: string; new?: boolean }): string {
+export function documentWindowUrl(params: { recent?: string; new?: boolean; template?: string }): string {
   const url = new URL(location.pathname, location.origin)
   url.searchParams.set('w', crypto.randomUUID())
   if (params.recent) url.searchParams.set('recent', params.recent)
-  if (params.new) url.searchParams.set('new', '1')
+  if (params.new || params.template) url.searchParams.set('new', '1')
+  if (params.template) url.searchParams.set('template', params.template)
   return url.toString()
 }

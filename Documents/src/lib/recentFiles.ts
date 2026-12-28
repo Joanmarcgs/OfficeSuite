@@ -7,6 +7,8 @@ export interface RecentFile {
   name: string
   handle: FileSystemFileHandle
   openedAt: number
+  /** Pinned files stay at the top of the list and never fall off its end. */
+  pinned?: boolean
 }
 
 const DB = 'officesuite-documents-recent'
@@ -39,7 +41,7 @@ async function withStore<R>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) =>
 
 export async function listRecent(): Promise<RecentFile[]> {
   const all = await withStore<RecentFile[]>('readonly', (s) => s.getAll())
-  return all.sort((a, b) => b.openedAt - a.openedAt)
+  return all.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.openedAt - a.openedAt)
 }
 
 export function getRecent(id: string): Promise<RecentFile | undefined> {
@@ -54,14 +56,21 @@ export async function removeRecent(id: string): Promise<void> {
 export async function addRecent(handle: FileSystemFileHandle): Promise<string> {
   const existing = await listRecent()
   let id: string = crypto.randomUUID()
+  let pinned: boolean | undefined
   for (const entry of existing) {
     if (await entry.handle.isSameEntry(handle).catch(() => false)) {
       id = entry.id
+      pinned = entry.pinned
       break
     }
   }
-  await withStore('readwrite', (s) => s.put({ id, name: handle.name, handle, openedAt: Date.now() } satisfies RecentFile))
-  const stale = (await listRecent()).slice(MAX_RECENT)
+  await withStore('readwrite', (s) => s.put({ id, name: handle.name, handle, openedAt: Date.now(), pinned } satisfies RecentFile))
+  const stale = (await listRecent()).filter((e) => !e.pinned).slice(MAX_RECENT)
   for (const entry of stale) await removeRecent(entry.id)
   return id
+}
+
+export async function setPinned(id: string, pinned: boolean): Promise<void> {
+  const entry = await getRecent(id)
+  if (entry) await withStore('readwrite', (s) => s.put({ ...entry, pinned }))
 }
