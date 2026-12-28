@@ -1,0 +1,46 @@
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 12px;
+  border-top: 1px solid #d9d9d9;
+  background: #f7f7f7;
+  font-size: 12px;
+  color: #444;
+  flex-shrink: 0;
+}
+
+.status-bar-left,
+.status-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-bar-item {
+  white-space: nowrap;
+}
+
+.status-bar-sep {
+  width: 1px;
+  height: 14px;
+  background: #d9d9d9;
+}
+
+.status-bar-right .toolbar-btn {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.status-bar-zoom-slider {
+  width: 100px;
+}
+
+.status-bar-zoom-input {
+  width: 44px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 12px;
+}

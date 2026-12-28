@@ -1,0 +1,41 @@
+.context-menu {
+  position: fixed;
+  z-index: 200;
+  background: #fff;
+  color: #1a1a1a;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  font-size: 13px;
+  user-select: none;
+}
+
+.context-menu button {
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.context-menu button:hover:not(:disabled) {
+  background: #e6f2ea;
+}
+
+.context-menu button:disabled {
+  color: #b0b0b0;
+  cursor: default;
+}
+
+.context-menu-sep {
+  height: 1px;
+  background: #ececec;
+  margin: 4px 2px;
+}

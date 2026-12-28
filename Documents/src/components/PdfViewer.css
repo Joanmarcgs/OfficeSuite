@@ -1,0 +1,119 @@
+.pdf-viewer-scroll {
+  /* .editor-wrapper (the root, see PdfViewer.tsx) sets up its own flex
+     column + height:100% context, same as Editor.tsx's wrapper — so flex:1
+     here correctly fills the remaining height below the toolbar. */
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #e9e9e9;
+}
+
+.pdf-viewer-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+}
+
+.pdf-page-sheet {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  line-height: 0;
+}
+
+.pdf-page-canvas {
+  display: block;
+}
+
+.pdf-viewer-error {
+  color: #a33;
+  font-size: 14px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.pdf-toolbar-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.pdf-toolbar-status {
+  font-size: 12px;
+  color: #666;
+  margin-left: 4px;
+}
+
+.pdf-toolbar-convert {
+  margin-left: auto;
+}
+
+.pdf-annotation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.pdf-annotation-draft {
+  position: absolute;
+  border: 1.5px dashed #2b579a;
+  background: rgba(43, 87, 154, 0.08);
+  pointer-events: none;
+}
+
+.pdf-annotation {
+  position: absolute;
+  box-sizing: border-box;
+  cursor: move;
+}
+
+.pdf-annotation.selected {
+  outline: 1.5px dashed #2b579a;
+  outline-offset: 2px;
+}
+
+.pdf-annotation-text {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  cursor: move;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.pdf-annotation-text-inner {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  outline: none;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  cursor: text;
+}
+
+.pdf-annotation-delete {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  color: #a33;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 3;
+}

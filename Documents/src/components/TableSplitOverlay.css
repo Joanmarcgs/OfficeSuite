@@ -1,0 +1,30 @@
+/* Mirrors .page-backdrop's own positioning convention exactly (top:24px /
+   left:48px, matching .page-stack-paged's padding) so a fragment's `top`
+   can reuse the same pageTops[] values the real page-sheet rectangles use. */
+.table-split-overlay {
+  position: absolute;
+  top: 24px;
+  left: 48px;
+  width: var(--page-width);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.table-split-fragment {
+  position: absolute;
+  left: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.table-split-fragment table {
+  margin: 0 !important;
+}
+
+/* The real (editable) table stays in the document flow — reserving the
+   space every page-sheet rectangle and the flow spacer after it were sized
+   against — but is hidden while its read-only split preview is shown
+   instead, swapping back the moment the cursor moves into it. */
+.table-split-source-hidden {
+  visibility: hidden;
+}

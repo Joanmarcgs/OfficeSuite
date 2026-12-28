@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="theme-color" content="#2b579a" />
+    <title>OfficeSuite</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --brand: #2b579a;
+        --brand-dark: #1f3f73;
+        --ink: #1b1f27;
+        --muted: #5b6472;
+        --bg: #f4f6fb;
+        --card-bg: #ffffff;
+        --card-border: #e2e6ee;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      header {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 4rem 1.5rem 2rem;
+        text-align: center;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3rem);
+        color: var(--brand-dark);
+        letter-spacing: -0.02em;
+      }
+
+      header p {
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+        font-size: 1.1rem;
+        max-width: 34rem;
+      }
+
+      main {
+        width: 100%;
+        max-width: 56rem;
+        padding: 1rem 1.5rem 4rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 1.5rem;
+      }
+
+      .app-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+
+      .app-card.is-live {
+        cursor: pointer;
+      }
+
+      .app-card.is-live:hover,
+      .app-card.is-live:focus-visible {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px -12px rgba(43, 87, 154, 0.35);
+        border-color: var(--brand);
+      }
+
+      .app-card.is-soon {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .app-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: cover;
+      }
+
+      .app-icon.placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e8ebf1;
+        color: var(--muted);
+        font-size: 1.6rem;
+      }
+
+      .app-card h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .app-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.4;
+      }
+
+      .badge {
+        align-self: flex-start;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        background: #eaf1ff;
+        color: var(--brand-dark);
+      }
+
+      .app-card.is-soon .badge {
+        background: #eceef2;
+        color: var(--muted);
+      }
+
+      footer {
+        padding-bottom: 3rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>OfficeSuite</h1>
+        <p>A small suite of offline-first office apps. Pick one to get started.</p>
+      </div>
+    </header>
+    <main>
+      <a class="app-card is-live" href="Documents/">
+        <img class="app-icon" src="/icons/icon-documents-512.png" alt="" />
+        <span class="badge">Available</span>
+        <h2>Docs</h2>
+        <p>Open, edit, and save .docx files. View and annotate PDFs. Fully offline once installed.</p>
+      </a>
+      <a class="app-card is-live" href="Sheets/">
+        <img class="app-icon" src="/icons/icon-sheets-512.png" alt="" />
+        <span class="badge">Available</span>
+        <h2>Sheets</h2>
+        <p>Create, edit, and save .xlsx workbooks with real formulas. Fully offline once installed.</p>
+      </a>
+    </main>
+    <footer>OfficeSuite</footer>
+  </body>
+</html>

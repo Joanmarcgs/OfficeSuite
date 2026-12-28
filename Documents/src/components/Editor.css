@@ -1,0 +1,395 @@
+.editor-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d9d9d9;
+  background: #f7f7f7;
+  flex-wrap: wrap;
+  min-height: 37px;
+}
+
+.toolbar-placeholder {
+  color: #777;
+  font-size: 13px;
+  font-style: italic;
+  gap: 10px;
+}
+
+/* A non-functional mock of a docx-editing tab's toolbar, shown while a PDF
+   is open (see DisabledRibbonToolbar.tsx) — every control is individually
+   `disabled` already; this just also dims the row and blocks stray hover
+   affordances so it visibly reads as "present but inactive" at a glance. */
+.toolbar-placeholder-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.app-version-badge {
+  background: #2b579a;
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.app-version-badge-button {
+  border: none;
+  cursor: pointer;
+}
+
+.app-version-badge-button:hover {
+  background: #1f4278;
+}
+
+.toolbar-page-count {
+  font-size: 13px;
+  color: #555;
+  margin-left: 4px;
+}
+
+.toolbar-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #222;
+}
+
+.toolbar-btn:hover {
+  background: #e8e8e8;
+}
+
+.toolbar-btn:disabled {
+  color: #aaa;
+  cursor: default;
+  background: transparent;
+}
+
+.toolbar-btn.active {
+  background: #2b579a;
+  color: #fff;
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: #d9d9d9;
+  margin: 0 4px;
+}
+
+.toolbar-select {
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 3px 4px;
+  font-size: 13px;
+  background: #fff;
+  max-width: 140px;
+}
+
+.toolbar-select-narrow {
+  max-width: 64px;
+}
+
+.toolbar-color {
+  width: 28px;
+  height: 26px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 2px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.editor-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #e9e9e9;
+  display: flex;
+}
+
+/* margin:auto (not justify-content:center on the parent) — centers the
+   same way, but when the content is wider than the viewport,
+   justify-content:center makes the start-side overflow permanently
+   unreachable by scrolling (a well-known flexbox quirk); auto margins on
+   the item don't have that problem. */
+.editor-canvas {
+  display: grid;
+  grid-template-columns: 20px auto;
+  grid-template-rows: 20px auto;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.ruler-corner {
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  background: #f3f3f3;
+  border: 1px solid #d9d9d9;
+}
+
+.ruler-h-wrap {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  width: fit-content;
+}
+
+.ruler-v-wrap {
+  grid-column: 1;
+  grid-row: 2;
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  height: fit-content;
+}
+
+.page-stack {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 24px;
+  position: relative;
+}
+
+.page-backdrop {
+  position: absolute;
+  top: 24px;
+  left: 48px;
+  width: var(--page-width);
+  pointer-events: none;
+}
+
+.page-sheet {
+  position: absolute;
+  left: 0;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Paged mode needs extra room on the left for the vertical ruler (which
+   sits outside each page sheet), so its left padding is wider than the
+   base .page-stack's — everything below that's positioned relative to
+   this box (backdrop, per-page rulers) has to agree on the same base. */
+.page-stack-paged {
+  padding-left: 48px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.page-ruler-h {
+  position: absolute;
+  left: 48px;
+}
+
+.page-ruler-v {
+  position: absolute;
+  left: 24px;
+}
+
+.page-stack-continuous .editor-content .ProseMirror {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.editor-content .ProseMirror {
+  position: relative;
+  z-index: 1;
+  width: var(--page-width);
+  min-height: var(--page-height);
+  padding-top: var(--page-margin-top);
+  padding-right: var(--page-margin-right);
+  padding-bottom: var(--page-margin-bottom);
+  padding-left: var(--page-margin-left);
+  outline: none;
+  line-height: 1.5;
+  /* Documents from other editors can carry long unbroken tokens (URLs, file
+     paths, code) with no natural wrap point — left unchecked these push the
+     page wider than --page-width, which is what desyncs the ruler/page
+     boundary from what's actually rendered. */
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.page-break-spacer {
+  width: 100%;
+}
+
+/* Padding on the wrapper, not margin on <table> itself: a plain div (no
+   border/padding/BFC of its own) lets a child's vertical margins collapse
+   straight through it and merge with the *outer* flow — invisible to the
+   naked eye, but it means the table's real footprint in the page extends
+   1em above and below the wrapper's own offsetHeight without the wrapper
+   "knowing" about it. Pagination measures nodeDOM(pos).offsetHeight per
+   top-level node, so that escaped margin was silently missing from every
+   table's counted height — harmless on an ordinary page (absorbed by
+   slack), but on a page already filled edge-to-edge (see the "Known
+   limitation" note in pagination.ts) it was the real reason a table's tail
+   spilled past its own page: the page's real footprint was actually 1em
+   (top) + 1em (bottom) taller *per table* than what got measured and
+   budgeted for. Padding is included in offsetHeight, margin never is —
+   swapping to padding on the wrapper is what actually makes the space
+   real to the measurement, with no visual change (the wrapper has no
+   border/background, so padding vs. margin looks identical here). */
+.editor-content .tableWrapper {
+  padding: 1em 0;
+}
+
+.editor-content table {
+  border-collapse: collapse;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+.editor-content td,
+.editor-content th {
+  border: 1px solid #999;
+  padding: 6px 10px;
+  min-width: 60px;
+  overflow-wrap: anywhere;
+}
+
+.editor-content th {
+  background: #f1f1f1;
+  font-weight: 600;
+}
+
+.editor-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.editor-content blockquote {
+  border-left: 3px solid #ccc;
+  margin: 1em 0;
+  padding-left: 1em;
+  color: #555;
+  font-style: italic;
+}
+
+/* Formatting marks (¶ · ↵ · ·) are all rendered by the FormattingMarksExtension
+   decoration plugin (.fm-space / .fm-break / .fm-para-end), only built when
+   the toggle is on, so these rules don't need to be scoped to a container
+   class. ¶ used to be plain CSS (::after on <p>/<h1-6>) — moved to a widget
+   decoration because ::after always renders after a block's auto-inserted
+   trailing <br> too (see the ProseMirror-trailingBreak comment below),
+   landing ¶ on a phantom row the cursor never actually reaches. */
+.fm-space {
+  position: relative;
+}
+
+.fm-space::after {
+  content: '·';
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #a0a0ff;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Both render real characters (not a CSS overlay like .fm-space's dot, since
+   ::before/::after can't target a <br> and ¶ needs to sit past a block's
+   real content) — inline-block + width:0 + overflow:visible paints the
+   glyph without it occupying any layout width, so toggling formatting marks
+   on never re-wraps a line that was sitting right at its width limit. That
+   re-wrap was a real bug: turning marks on could shift line breaks (and
+   therefore page breaks) throughout the whole document, since a document
+   with many paragraphs near their wrap width would gain an extra line in
+   several places at once. */
+.fm-break,
+.fm-para-end {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  line-height: 0;
+  overflow: visible;
+  white-space: nowrap;
+  vertical-align: baseline;
+  color: #a0a0ff;
+}
+
+/* ProseMirror auto-inserts an invisible <br class="ProseMirror-trailingBreak">
+   as a block's last child whenever the browser needs somewhere to render
+   the caret on an otherwise-empty line — it isn't a document-model node.
+   Left visible, it's a second real <br>, so a genuinely empty block (a
+   blank paragraph, an empty heading) renders TWO line heights instead of
+   one, pushing the cursor down onto a phantom second line below where it
+   actually starts.
+   :only-of-type (not :only-child — .fm-para-end above is a real sibling
+   span now) scopes the fix to "this is the only <br> in the block," i.e. a
+   genuinely empty block with no real hardBreak — confirmed safe to hide
+   there (typed text lands correctly, cursor unaffected). Deliberately NOT
+   applied when a real hardBreak <br> is also present (an empty line
+   created via Shift+Enter, which makes TWO <br> siblings so :only-of-type
+   no longer matches): tested that case and hiding the trailing break there
+   corrupts the document — the hardBreak node itself gets silently deleted
+   the next time you type — because the browser's caret is then anchored on
+   a hidden node it can't recover a valid position from. That case keeps
+   its native (slightly taller) rendering rather than risk data loss. */
+.ProseMirror .ProseMirror-trailingBreak:only-of-type {
+  display: none;
+}
+
+/* Hiding that trailing break (above) removes the block's only piece of
+   inline content, so with no other rule the block collapses to 0 height
+   instead of the intended one line — a genuinely blank paragraph/heading
+   then takes up no vertical space at all. Usually invisible (pagination
+   just measures a few px short, absorbed by normal page slack), but it
+   silently under-measures every such block, which becomes real visible
+   overflow on a page with no slack left (e.g. one already filled edge-to-
+   edge by an oversized table). em (not px) so each heading level still
+   gets a blank line matching its own font-size, same as a real line of
+   text in that block would. */
+.ProseMirror :is(p, h1, h2, h3, h4, h5, h6):has(> .ProseMirror-trailingBreak:only-of-type) {
+  min-height: 1.5em;
+}
+
+/* Manual page break (Ctrl+Enter) — invisible by default, matching Word;
+   only shown as a labeled bar when formatting marks are on. */
+.page-break-marker {
+  height: 0;
+  overflow: hidden;
+}
+
+.show-formatting-marks .page-break-marker {
+  height: auto;
+  overflow: visible;
+  /* padding, not margin: this is a real document node (not a decoration),
+     so pagination measures it via offsetHeight — which never counts
+     margin. A margin here was invisible to that measurement the same way
+     an earlier table-margin bug was (see the .tableWrapper padding
+     comment below): the page-break-toggling-visible case briefly reused
+     the exact same box-model trap. padding folds in the old 4px
+     border-to-text gap too (8+4), so total visual height is unchanged —
+     only the now-borderless outer gap before/after is gone. */
+  padding: 12px 0;
+  text-align: center;
+  color: #a0a0ff;
+  font-size: 11px;
+  border-top: 1px dashed #a0a0ff;
+  border-bottom: 1px dashed #a0a0ff;
+}
+
+.show-formatting-marks .page-break-marker::after {
+  content: '——— Page Break ———';
+}
